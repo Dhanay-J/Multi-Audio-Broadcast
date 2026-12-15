@@ -3,7 +3,7 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -O2
 LDFLAGS = -lpthread -ldl -lm
 
 # Source files
-SRCS = main.cpp ringbuf.cpp
+SRCS = main.cpp
 OBJS = $(SRCS:.cpp=.o)
 TARGET = multi-audio-broadcast
 
