@@ -43,4 +43,30 @@ clean:
 run: $(TARGET)
 	$(RUN)
 
+
+g:
+	@echo "digraph G {" > deps.dot
+	@$(CXX) $(CXXFLAGS) -MM $(SRCS) | tr -d '\\\n' | awk -F: '{ \
+		target=$$1; \
+		split($$2, deps, " "); \
+		for (i in deps) if (deps[i] != "") print "  \"" target "\" -> \"" deps[i] "\";" \
+	}' >> deps.dot
+	@echo "}" >> deps.dot
+	dot -Tpng deps.dot -o deps.png
+	@rm -f deps.dot
+	@echo "Generated deps.png"
+
+cg:
+	( echo "PROJECT_NAME = $(TARGET)"; \
+	  echo "EXTRACT_ALL = YES"; \
+	  echo "EXTRACT_PRIVATE = YES"; \
+	  echo "EXTRACT_STATIC = YES"; \
+	  echo "HAVE_DOT = YES"; \
+	  echo "CALL_GRAPH = YES"; \
+	  echo "CALLER_GRAPH = YES"; \
+	  echo "EXCLUDE_PATTERNS = *miniaudio*"; \
+	  echo "GENERATE_LATEX = NO"; \
+	  echo "OUTPUT_DIRECTORY = docs"; ) | doxygen -
+
+
 .PHONY: all clean run
