@@ -64,11 +64,11 @@ void Ui::run()
 {
     InitWindow(kWindowW, kWindowH, "Multi Audio Broadcast");
     SetTargetFPS(60);
-
+    int FONT_SIZE = 24;
     // Load embedded font automatically
     if (!m_hasCustomFont)
     {
-        setFont(font_ttf, (int)font_ttf_len, 20);
+        setFont(font_ttf, (int)font_ttf_len, FONT_SIZE);
     }
 
     m_devices = m_broadcaster.listPlaybackDevices();
@@ -140,12 +140,12 @@ void Ui::run()
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        drawText("Multi Audio Broadcast", 20, 20, 24, DARKGRAY);
-        drawText(TextFormat("Status: %s", status.c_str()), 20, 55, 18, DARKBLUE);
-        drawText("SPACE: start   S: stop   ESC: quit", 20, 85, 16, GRAY);
+        drawText("Multi Audio Broadcast", 20, 20, FONT_SIZE, DARKGRAY);
+        drawText(TextFormat("Status: %s", status.c_str()), 20, 55, FONT_SIZE, DARKBLUE);
+        drawText("SPACE: start   S: stop   ESC: quit", 20, 85, FONT_SIZE, GRAY);
 
         int y = 120;
-        drawText("Playback devices:", 20, y, 18, DARKGRAY);
+        drawText("Playback devices:", 20, y, FONT_SIZE, DARKGRAY);
         y += 26;
         for (size_t i = 0; i < m_devices.size(); ++i)
         {
@@ -153,19 +153,19 @@ void Ui::run()
             Color c = isDefault ? DARKBLUE : BLACK;
             drawText(TextFormat("%zu: %s%s", i, m_devices[i].name.c_str(),
                                 isDefault ? "  [default]" : ""),
-                     30, y, 16, c);
+                     30, y, FONT_SIZE, c);
             y += 20;
             if (y > 300)
                 break;
         }
 
         y = 320;
-        drawText("Logs:", 20, y, 18, DARKGRAY);
+        drawText("Logs:", 20, y, 24, DARKGRAY);
         y += 24;
         int shown = 0;
         for (auto it = m_logs.rbegin(); it != m_logs.rend() && shown < 12; ++it, ++shown)
         {
-            drawText(it->c_str(), 30, y, 14, DARKGRAY);
+            drawText(it->c_str(), 30, y, FONT_SIZE, DARKGRAY);
             y += 18;
         }
 
