@@ -21,6 +21,11 @@ private:
     std::vector<std::string> m_logs;
     bool m_devicesLoaded = false;
 
+    double m_lastRefresh = 0.0;    // seconds, from GetTime()
+    std::string m_lastFingerprint; // detects device-set changes
+    bool m_restartPending = false; // set when devices change while running
+    static constexpr double kRefreshInterval = 2.0;
+
     // Font related
     Font m_font{};
     bool m_hasCustomFont = false;

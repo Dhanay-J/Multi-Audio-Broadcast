@@ -30,6 +30,9 @@ struct Broadcaster::Impl
     std::vector<ma_device_info> capture;
     std::vector<std::unique_ptr<Sink>> sinks;
     std::string captureName;
+
+    int lastDefaultIndex = -1;
+    std::string lastFingerprint;
 };
 
 static void rb_write(ma_pcm_rb *rb, const float *src, ma_uint32 frames)
@@ -138,9 +141,31 @@ std::vector<DeviceInfo> Broadcaster::listPlaybackDevices()
         return out;
     m_impl->playback.assign(pPB, pPB + pbCount);
     m_impl->capture.assign(pCap, pCap + capCount);
-    for (auto &d : m_impl->playback)
-        out.push_back({d.name, d.isDefault != 0});
+
+    m_impl->lastDefaultIndex = -1;
+    std::string fp;
+    for (size_t i = 0; i < m_impl->playback.size(); ++i)
+    {
+        auto &d = m_impl->playback[i];
+        bool isDef = d.isDefault != 0;
+        if (isDef) m_impl->lastDefaultIndex = (int)i;
+        out.push_back({d.name, isDef});
+        fp += d.name;
+        fp += isDef ? "|D|" : "|N|";
+
+    }
+    m_impl->lastFingerprint = fp;
     return out;
+}
+
+std::string Broadcaster::deviceFingerprint()
+{
+    return m_impl->lastFingerprint;   
+}
+
+int Broadcaster::defaultPlaybackIndex()const
+{
+    return m_impl->lastDefaultIndex;
 }
 
 bool Broadcaster::start(int defaultIndex)

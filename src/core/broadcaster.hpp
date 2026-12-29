@@ -18,6 +18,11 @@ public:
 
     bool initContext();
     std::vector<DeviceInfo> listPlaybackDevices();
+    // Returns a hash/string of the current playback device set.
+    // Cheap to call; used by the UI to detect hot-plug changes.
+    std::string deviceFingerprint();
+    // Index of the default playback device in the last enumeration, or -1.
+    int defaultPlaybackIndex()const;
     bool start(int defaultIndex);
     void stop();
     bool isRunning() const { return m_running; }

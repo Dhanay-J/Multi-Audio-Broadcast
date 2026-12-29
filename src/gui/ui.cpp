@@ -72,6 +72,7 @@ void Ui::run()
     }
 
     m_devices = m_broadcaster.listPlaybackDevices();
+    m_lastFingerprint = m_broadcaster.deviceFingerprint();
     for (size_t i = 0; i < m_devices.size(); ++i)
         if (m_devices[i].isDefault)
             m_defaultIndex = (int)i;
@@ -82,6 +83,38 @@ void Ui::run()
 
     while (!WindowShouldClose())
     {
+
+        // ---- live device refresh (every kRefreshInterval seconds) ----
+        double now = GetTime();
+        if (now - m_lastRefresh >= kRefreshInterval) {
+            m_lastRefresh = now;
+            m_broadcaster.listPlaybackDevices(); // refreshes internal cache
+            std::string fp = m_broadcaster.deviceFingerprint();
+            if (fp != m_lastFingerprint){
+                m_lastFingerprint = fp;
+                m_devices = m_broadcaster.listPlaybackDevices();
+                int def = m_broadcaster.defaultPlaybackIndex();
+                if (def >= 0) m_defaultIndex = def;
+                BLogger::gui()->info("Device list changed ({} device(s))", m_devices.size());
+                if (running) m_restartPending = true;
+            }
+        }
+        // ---- deferred restart when devices changed while running ----
+        if (m_restartPending && running){
+            m_broadcaster.stop();
+            running = false;
+            m_restartPending = false;
+            if (m_broadcaster.start(m_defaultIndex)) {
+                running = true;
+                status = "Running";
+                BLogger::gui()->info("Restarted with updated device list");
+                
+            } else {
+                status = "Restart failed";
+            }
+        }
+
+
         // Handle UI actions
         if (!running && IsKeyPressed(KEY_SPACE))
         {
