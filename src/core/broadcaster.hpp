@@ -1,0 +1,32 @@
+#pragma once
+#include "miniaudio.h"
+#include <memory>
+#include <string>
+#include <vector>
+
+struct DeviceInfo
+{
+    std::string name;
+    bool isDefault = false;
+};
+
+class Broadcaster
+{
+public:
+    Broadcaster();
+    ~Broadcaster();
+
+    bool initContext();
+    std::vector<DeviceInfo> listPlaybackDevices();
+    bool start(int defaultIndex);
+    void stop();
+    bool isRunning() const { return m_running; }
+    std::string captureSourceName() const { return m_captureName; }
+
+    struct Sink;
+private:
+    struct Impl;
+    std::unique_ptr<Impl> m_impl;
+    bool m_running = false;
+    std::string m_captureName;
+};
