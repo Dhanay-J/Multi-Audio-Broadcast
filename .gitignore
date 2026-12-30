@@ -3,3 +3,6 @@ multi-audio-broadcast*
 docs/
 
 build/
+.venv/
+*.exe
+*.lock

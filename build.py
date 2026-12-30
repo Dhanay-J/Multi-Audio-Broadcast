@@ -303,7 +303,7 @@ def create_windows_installer() -> None:
         do_build()
     
     # Convert icon to ICO if needed
-    ico_path = "installer_icon.ico"
+    ico_path = "icon.ico"
     icon_src = Path(ICON_FILE)
     
     if icon_src.exists():
@@ -323,7 +323,7 @@ def create_windows_installer() -> None:
     # Note: NSIS must be installed and makensis must be in PATH
     try:
         run_command(
-            ["makensis", f"-DAPP_VERSION={version}", nsis_script],
+            ["makensis", f"-DAPP_VERSION={version} -DMUI_ICON={ico_path} -DUMUI_ICON={ico_path}", nsis_script],
             "Compiling NSIS installer"
         )
         print(f"[build.py] Created Windows installer: MultiAudioBroadcast_{version}_Installer.exe")
