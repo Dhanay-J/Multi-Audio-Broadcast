@@ -156,18 +156,12 @@ def convert_icon_to_ico(png_path: str, ico_path: str) -> bool:
         
         # ICO supports multiple sizes, create common ones
         sizes = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
-        images = []
-        
-        for size in sizes:
-            resized = img.resize(size, Image.Resampling.LANCZOS)
-            images.append(resized)
         
         # Save as ICO with multiple sizes
-        images[0].save(
+        img.save(
             ico_path,
             format='ICO',
-            sizes=[img.size for img in images],
-            append_images=images[1:]
+            sizes=sizes
         )
         
         print(f"[build.py] Created ICO file: {ico_path}")

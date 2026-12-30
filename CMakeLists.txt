@@ -34,7 +34,9 @@ if(WIN32)
         src/core/broadcaster.cpp
         src/gui/ui.cpp
         src/utils/logger.cpp
+        app.rc
     )
+    target_sources(multi_audio_broadcast PRIVATE app.rc)
 else()
     add_executable(multi_audio_broadcast
         src/main.cpp

@@ -39,7 +39,7 @@ Unicode True
 Section "MainSection" SEC01
     SetOutPath "$INSTDIR"
     File "build\${APP_EXE}"
-
+    File "${MUI_ICON}"
     ; Store install dir for uninstaller
     WriteRegStr HKLM "${APP_REGKEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKLM "${APP_REGKEY}" "DisplayName" "${APP_NAME}"
@@ -51,10 +51,9 @@ Section "MainSection" SEC01
 
     ; Create Start Menu shortcut
     CreateDirectory "$SMPROGRAMS\${APP_NAME}"
-    CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
-
+    CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\icon.ico" 0
     ; Create Desktop shortcut
-    CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+    CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\icon.ico" 0
 
     ; Write uninstaller
     WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -62,6 +61,7 @@ SectionEnd
 
 Section "Uninstall"
     Delete "$INSTDIR\${APP_EXE}"
+    Delete "$INSTDIR\${MUI_ICON}"
     Delete "$INSTDIR\Uninstall.exe"
     Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
     Delete "$DESKTOP\${APP_NAME}.lnk"
