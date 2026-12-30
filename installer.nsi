@@ -1,37 +1,67 @@
 ; Multi Audio Broadcast Installer Script
 !include "MUI2.nsh"
 
-Name "Multi Audio Broadcast"
-OutFile "MultiAudioBroadcast_Installer.exe"
-InstallDir "$PROGRAMFILES\MultiAudioBroadcast"
+; Version must be passed via: makensis -DAPP_VERSION=x.y.z installer.nsi
+!ifndef APP_VERSION
+  !define APP_VERSION "0.0.1"
+!endif
+
+!define APP_NAME "Multi Audio Broadcast"
+!define APP_EXE "multi_audio_broadcast.exe"
+!define APP_PUBLISHER "Your Name"
+!define APP_REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MultiAudioBroadcast"
+
+Name "${APP_NAME} ${APP_VERSION}"
+OutFile "MultiAudioBroadcast_${APP_VERSION}_Installer.exe"
+InstallDir "$PROGRAMFILES64\${APP_NAME}"
+InstallDirRegKey HKLM "${APP_REGKEY}" "InstallLocation"
 RequestExecutionLevel admin
+Unicode True
 
 !define MUI_ICON "installer_icon.ico"
+!define MUI_UNICON "installer_icon.ico"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "English"
+
 Section "MainSection" SEC01
     SetOutPath "$INSTDIR"
-    File "build\multi_audio_broadcast.exe"
-    
+    File "build\${APP_EXE}"
+
+    ; Store install dir for uninstaller
+    WriteRegStr HKLM "${APP_REGKEY}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKLM "${APP_REGKEY}" "DisplayName" "${APP_NAME}"
+    WriteRegStr HKLM "${APP_REGKEY}" "DisplayVersion" "${APP_VERSION}"
+    WriteRegStr HKLM "${APP_REGKEY}" "Publisher" "${APP_PUBLISHER}"
+    WriteRegStr HKLM "${APP_REGKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegDWORD HKLM "${APP_REGKEY}" "NoModify" 1
+    WriteRegDWORD HKLM "${APP_REGKEY}" "NoRepair" 1
+
     ; Create Start Menu shortcut
-    CreateDirectory "$SMPROGRAMS\Multi Audio Broadcast"
-    CreateShortCut "$SMPROGRAMS\Multi Audio Broadcast\Multi Audio Broadcast.lnk" "$INSTDIR\multi_audio_broadcast.exe"
-    
+    CreateDirectory "$SMPROGRAMS\${APP_NAME}"
+    CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+
     ; Create Desktop shortcut
-    CreateShortCut "$DESKTOP\Multi Audio Broadcast.lnk" "$INSTDIR\multi_audio_broadcast.exe"
-    
-    ; Add to PATH (optional)
-    WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "Path" "$INSTDIR;$%PATH%"
+    CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+
+    ; Write uninstaller
+    WriteUninstaller "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 Section "Uninstall"
-    Delete "$INSTDIR\multi_audio_broadcast.exe"
-    Delete "$SMPROGRAMS\Multi Audio Broadcast\Multi Audio Broadcast.lnk"
-    Delete "$DESKTOP\Multi Audio Broadcast.lnk"
-    RMDir "$SMPROGRAMS\Multi Audio Broadcast"
+    Delete "$INSTDIR\${APP_EXE}"
+    Delete "$INSTDIR\Uninstall.exe"
+    Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
+    Delete "$DESKTOP\${APP_NAME}.lnk"
+    RMDir "$SMPROGRAMS\${APP_NAME}"
     RMDir "$INSTDIR"
+
+    DeleteRegKey HKLM "${APP_REGKEY}"
 SectionEnd

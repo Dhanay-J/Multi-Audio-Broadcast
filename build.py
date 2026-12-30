@@ -30,6 +30,7 @@ CMAKE_EXTRA_FLAGS = []  # Extra flags passed to configure, e.g., ["-DFOO=ON"]
 TARGET = "multi_audio_broadcast"  # CMake target name
 RUN_ARGS = []  # Arguments passed to the executable on `run`
 ICON_FILE = "icon.png"  # Source icon file
+APP_VERSION= "0.0.1" # General version string
 # -----------------------------------------------------------
 
 
@@ -158,7 +159,7 @@ def convert_icon_to_ico(png_path: str, ico_path: str) -> bool:
         images = []
         
         for size in sizes:
-            resized = img.resize(size, Image.LANCZOS)
+            resized = img.resize(size, Image.Resampling.LANCZOS)
             images.append(resized)
         
         # Save as ICO with multiple sizes
@@ -184,6 +185,13 @@ def sanitize_debian_name(name: str) -> str:
     # Remove leading/trailing hyphens
     return sanitized.strip('-')
 
+def get_version() -> str:
+    sy = platform.system()
+    if(sy == 'Linux'):
+        pass
+    elif(sy == 'Windows'):
+        pass
+    return APP_VERSION
 
 def create_linux_installer() -> None:
     """Create .deb package for Linux."""
@@ -198,7 +206,7 @@ def create_linux_installer() -> None:
     # Package structure for .deb
     # Sanitize target name for Debian compatibility
     pkg_name = sanitize_debian_name(TARGET)
-    pkg_version = "1.0.0"
+    pkg_version = get_version()
     deb_dir = Path("debian_package")
     
     # Clean previous package directory
@@ -237,28 +245,27 @@ def create_linux_installer() -> None:
     desktop_dir.mkdir(parents=True, exist_ok=True)
     desktop_file = desktop_dir / f"{TARGET}.desktop"
     desktop_content = f"""[Desktop Entry]
-        Type=Application
-        Name=Multi Audio Broadcast
-        Comment=Cross-platform audio broadcast application
-        Exec=/opt/{pkg_name}/{get_exe_name()}
-        Icon={TARGET}
-        Terminal=false
-        Categories=Audio;AudioVideo;Utility;
-        StartupNotify=true
+Type=Application
+Name=Multi Audio Broadcast
+Comment=Cross-platform audio broadcast application
+Exec=/opt/{pkg_name}/{get_exe_name()}
+Icon={TARGET}
+Terminal=false
+Categories=Audio;AudioVideo;Utility;
+StartupNotify=true
     """
     desktop_file.write_text(desktop_content)
     os.chmod(str(desktop_file), 0o644)
     
     # Create control file
     control_content = f"""Package: {pkg_name}
-        Version: {pkg_version}
-        Section: utils
-        Priority: optional
-        Architecture: amd64
-        Maintainer: Your Name <your.email@example.com>
-        Description: Multi Audio Broadcast Application
-        A cross-platform audio broadcast application.
-    """
+Version: {pkg_version}
+Section: utils
+Priority: optional
+Architecture: amd64
+Description: Multi Audio Broadcast Application. A cross-platform audio broadcast application.
+
+"""
     
     control_file = control_dir / "control"
     control_file.write_text(control_content)
@@ -308,15 +315,18 @@ def create_windows_installer() -> None:
     
     # Create NSIS script
     nsis_script = "installer.nsi"
+
+    # Pass version to NSIS via defines
+    version = get_version()
     
     # Compile NSIS script
     # Note: NSIS must be installed and makensis must be in PATH
     try:
         run_command(
-            ["makensis", nsis_script],
+            ["makensis", f"-DAPP_VERSION={version}", nsis_script],
             "Compiling NSIS installer"
         )
-        print("[build.py] Created Windows installer: MultiAudioBroadcast_Installer.exe")
+        print(f"[build.py] Created Windows installer: MultiAudioBroadcast_{version}_Installer.exe")
     except Exception as e:
         print(f"[build.py] Error creating Windows installer: {e}")
         print("[build.py] Make sure NSIS is installed and 'makensis' is in your PATH")
