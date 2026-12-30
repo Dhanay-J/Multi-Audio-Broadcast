@@ -12,6 +12,18 @@ PulseAudio/PipeWire monitor sources.
 
 ## Build
 
+* Linux
 ```bash
-chmod +x build.sh
-./build.sh
+    uv run .\build.py
+    uv run .\build.py installer
+```
+
+* Windows
+```bash
+# In Msys-MINGW64 console
+.venv/Scripts/python.exe build.py
+```
+```bash
+# In normal powershell
+uv run .\build.py installer
+```
