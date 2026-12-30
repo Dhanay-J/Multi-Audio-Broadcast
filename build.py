@@ -323,7 +323,14 @@ def create_windows_installer() -> None:
     # Note: NSIS must be installed and makensis must be in PATH
     try:
         run_command(
-            ["makensis", f"-DAPP_VERSION={version} -DMUI_ICON={ico_path} -DUMUI_ICON={ico_path}", nsis_script],
+            [
+                "makensis",
+                f"/DAPP_VERSION={version}",
+                f"/DMUI_ICON={ico_path}",
+                f"/DMUI_UNICON={ico_path}",
+                nsis_script
+            ],
+            
             "Compiling NSIS installer"
         )
         print(f"[build.py] Created Windows installer: MultiAudioBroadcast_{version}_Installer.exe")

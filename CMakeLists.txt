@@ -28,12 +28,21 @@ set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(raylib)
 
 # ---------- executable ----------
-add_executable(multi_audio_broadcast
-    src/main.cpp
-    src/core/broadcaster.cpp
-    src/gui/ui.cpp
-    src/utils/logger.cpp
-)
+if(WIN32)
+    add_executable(multi_audio_broadcast WIN32
+        src/main.cpp
+        src/core/broadcaster.cpp
+        src/gui/ui.cpp
+        src/utils/logger.cpp
+    )
+else()
+    add_executable(multi_audio_broadcast
+        src/main.cpp
+        src/core/broadcaster.cpp
+        src/gui/ui.cpp
+        src/utils/logger.cpp
+    )
+endif()
 
 target_include_directories(multi_audio_broadcast PRIVATE
     ${CMAKE_SOURCE_DIR}/src

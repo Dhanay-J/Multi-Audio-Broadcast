@@ -18,8 +18,13 @@ InstallDirRegKey HKLM "${APP_REGKEY}" "InstallLocation"
 RequestExecutionLevel admin
 Unicode True
 
-!define MUI_ICON "icodn.ico"
-!define MUI_UNICON "icdon.ico"
+!ifndef MUI_ICON
+    !define MUI_ICON "icon.ico"
+!endif
+
+!ifndef MUI_UNICON
+    !define MUI_UNICON "icon.ico"
+!endif
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
